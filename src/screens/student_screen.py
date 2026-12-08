@@ -141,9 +141,13 @@ def student_screen():
                         import time
                         time.sleep(1)
                         st.rerun()
+                    else:
+                     st.info("Face not recognized , You might be a New Verto")
+                     show_registration=True
                 else:
-                  st.info("Face not recognized , You might be a New Verto")
-                  show_registration=True
+                    st.info("Face not recognized , You might be a New Verto")
+                    show_registration=True
+
     if show_registration:
          with st.container(border=True):
               st.header("Register new Profile")
@@ -155,6 +159,7 @@ def student_screen():
                              encodings=get_face_embeddings(img)
                              if encodings:
                                   face_emb=encodings[0].tolist()
+
                              response_data=create_student(new_name,face_embedding=face_emb)
 
                              if response_data:  # we got resposne so we need to refit data! , train
@@ -166,7 +171,7 @@ def student_screen():
                                   st.toast("Profile Created Verto")
                                   import time
                                   time.sleep(1)
-                                  st.rerun
+                                  st.rerun()
                              else:
                                   st.error("Couldnt capture face for recognization")
                    else:

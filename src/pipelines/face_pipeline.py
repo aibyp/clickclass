@@ -74,39 +74,71 @@ def train_classifier():
 
 
 
-#now predicting attendence:
-def predict_attendance(class_image_np):
-    encodings=get_face_embeddings(class_image_np)
+THRESHOLD = 0.45   # lower = stricter
 
-    detected_student={}
+def predict_attendance(image_np):
+    encodings = get_face_embeddings(image_np)
+    num_faces = len(encodings)
+    detected = {}
 
-    model_data=get_trained_model()
+    model = get_trained_model()
+    if not model:
+        return detected, [], num_faces
 
-    if not model_data:
-        return detected_student,[],len(encodings)
+    clf, X, y = model['clf'], model['X'], model['y']
+    all_ids = list(y)
 
-    clf=model_data['clf']
-    X_train=model_data['X']
-    y_train=model_data['y']
-
-    all_students=sorted(list(set(y_train)))
-
-
-    for encoding in encodings:
-        if len(all_students)>= 2:
-            predicted_id= int(clf.predict([encoding])[0])
+    for enc in encodings:
+        # Stage 1: SVM (needs 2+ students), otherwise the only student
+        if len(set(y)) > 1:
+            pred_id = clf.predict([enc])[0]
         else:
-            predicted_id = int(all_students[0])
+            pred_id = y[0]
 
-        student_embedding = X_train[y_train.index(predicted_id)]
+        # Stage 2: Euclidean distance to that student's stored embedding
+        dist = np.linalg.norm(np.array(X[y.index(pred_id)]) - enc)
+        print("pred:", pred_id, "distance:", dist)
 
-        best_match_score = np.linalg.norm(student_embedding - encoding)
+        if dist <= THRESHOLD:
+            detected[pred_id] = True
 
-        resemblance_threshold = 0.6
+    return detected, all_ids, num_faces
 
-        if best_match_score <= resemblance_threshold:
-            detected_student[predicted_id] = True
-    return detected_student, all_students, len(encodings)
+
+
+# #now predicting attendence:
+# def predict_attendance(class_image_np):
+#     encodings=get_face_embeddings(class_image_np)
+
+#     detected_student={}
+
+#     model_data=get_trained_model()
+
+#     if not model_data:
+#         return detected_student,[],len(encodings)
+
+#     clf=model_data['clf']
+#     X_train=model_data['X']
+#     y_train=model_data['y']
+
+#     all_students=sorted(list(set(y_train)))
+
+
+#     for encoding in encodings:
+#         if len(all_students)>= 2:
+#             predicted_id= int(clf.predict([encoding])[0])
+#         else:
+#             predicted_id = int(all_students[0])
+
+#         student_embedding = X_train[y_train.index(predicted_id)]
+
+#         best_match_score = np.linalg.norm(student_embedding - encoding)
+
+#         resemblance_threshold = 0.6
+
+#         if best_match_score <= resemblance_threshold:
+#             detected_student[predicted_id] = True
+#     return detected_student, all_students, len(encodings)
 
 
     

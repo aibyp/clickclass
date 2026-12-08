@@ -8,6 +8,10 @@ from src.screens.student_screen import student_screen
 
 from src.components.dialog_auto_enroll import auto_enroll_dialog
 def main():
+    st.set_page_config(
+        page_title='ClickClass - Making Attendance faster using AI',
+        page_icon= "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.0/assets/svg/1f4f8.svg"
+    )
     if 'login_type' not in st.session_state:
         st.session_state['login_type']=None
 
